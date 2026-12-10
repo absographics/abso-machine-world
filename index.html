@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ABSO — Websites That Work Like Machines | Web Designer, Mumbai &amp; Panvel</title>
+<meta name="description" content="ABSO builds premium, fast websites for local businesses in Mumbai & Panvel — business websites, online ordering systems and AI shop assistants that work like machines.">
+<meta property="og:title" content="ABSO — Websites That Work Like Machines">
+<meta property="og:description" content="Step inside the machine: premium websites, online ordering and AI assistants for local businesses.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="assets/og.jpg">
+<link rel="icon" href="assets/robot-mark.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="assets/v4-base.css">
+<link rel="stylesheet" href="assets/v4.css">
+</head>
+<body>
+
+<!-- SVG sprite: gear shape reused everywhere -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="gearShape">
+      <g fill="currentColor">
+        <rect x="42" y="1" width="16" height="21" rx="4"/>
+        <rect x="42" y="1" width="16" height="21" rx="4" transform="rotate(45 50 50)"/>
+        <rect x="42" y="1" width="16" height="21" rx="4" transform="rotate(90 50 50)"/>
+        <rect x="42" y="1" width="16" height="21" rx="4" transform="rotate(135 50 50)"/>
+        <rect x="42" y="1" width="16" height="21" rx="4" transform="rotate(180 50 50)"/>
+        <rect x="42" y="1" width="16" height="21" rx="4" transform="rotate(225 50 50)"/>
+        <rect x="42" y="1" width="16" height="21" rx="4" transform="rotate(270 50 50)"/>
+        <rect x="42" y="1" width="16" height="21" rx="4" transform="rotate(315 50 50)"/>
+        <circle cx="50" cy="50" r="28"/>
+      </g>
+      <circle cx="50" cy="50" r="12.5" fill="#eef2f9"/>
+      <circle cx="50" cy="50" r="12.5" fill="none" stroke="rgba(90,110,150,.35)" stroke-width="2"/>
+    </g>
+    <g id="speakerOn">
+      <path d="M4 9v6h4l6 5V4L8 9H4z"/>
+      <path d="M16.5 8.6a4.5 4.5 0 0 1 0 6.8l-1-1.2a3.2 3.2 0 0 0 0-4.4l1-1.2z"/>
+      <path d="M18.8 6a8 8 0 0 1 0 12l-1-1.2a6.6 6.6 0 0 0 0-9.6l1-1.2z"/>
+    </g>
+    <g id="speakerOff">
+      <path d="M4 9v6h4l6 5V4L8 9H4z"/>
+      <path d="M16 9l6 6M22 9l-6 6" stroke="#22345c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- WebGL stage: energy field + the real robot + chrome name + wipe -->
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<!-- White-blue flash for the moment the camera enters the core -->
+<div id="coreFlash" aria-hidden="true"></div>
+
+<!-- Wipe veil: its own overlay canvas so the metallic dissolve can
+     cover the page (not just the stage) between chambers -->
+<canvas id="gl2" aria-hidden="true"></canvas>
+
+<!-- ============ INTRO: boot panels split open on the chrome name ============ -->
+<div id="intro" role="button" aria-label="Skip intro">
+  <div class="panel top"></div>
+  <div class="panel bot"></div>
+  <div id="introCore">
+    <div id="introGear" style="color:#7e97c2"><svg viewBox="0 0 100 100"><use href="#gearShape"/></svg></div>
+    <div id="introSub">Machine Booting</div>
+    <div id="bootWrap"><div id="bootBar"></div></div>
+    <div id="bootPct">0%</div>
+    <div id="tapSkip">Tap to skip</div>
+  </div>
+</div>
+
+<!-- Fixed top bar -->
+<header id="topbar">
+  <a id="brand" href="#hero" aria-label="ABSO home">
+    <img class="blogo-img" src="assets/robot-mark.png" alt="ABSO robot" width="38" height="38">
+    <span class="bname chrome-name">ABSO</span>
+  </a>
+  <button id="soundBtn" aria-label="Toggle sound">
+    <svg class="on" viewBox="0 0 24 24"><use href="#speakerOn"/></svg>
+    <svg class="off" viewBox="0 0 24 24"><use href="#speakerOff"/></svg>
+  </button>
+</header>
+
+<!-- Scroll progress instrument line -->
+<div id="progressLine" aria-hidden="true"></div>
+
+<!-- Machine HUD readout -->
+<div id="hud" aria-hidden="true">
+  <span class="hud-dot"></span>
+  <span id="hudChamber">Surface — 00 / 06</span>
+  <span class="hud-sep"></span>
+  <span id="hudScroll">Scroll 000%</span>
+</div>
+
+<!-- Persistent machine interior frame — fades in once you are inside the robot -->
+<div id="mframe" aria-hidden="true">
+  <div class="mf-bar mf-top"></div>
+  <div class="mf-bar mf-bottom"></div>
+  <div class="mf-rail mf-left"><i class="mf-pulse"></i></div>
+  <div class="mf-rail mf-right"><i class="mf-pulse d2"></i></div>
+  <div class="mf-gear mf-g1"><svg viewBox="0 0 100 100"><use href="#gearShape"/></svg></div>
+  <div class="mf-gear mf-g2"><svg viewBox="0 0 100 100"><use href="#gearShape"/></svg></div>
+</div>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section id="hero">
+    <!-- Invisible layer over the robot: drag to spin, tap a part -->
+    <div id="dragLayer" aria-label="Interactive 3D ABSO robot — drag to spin it, tap its parts"></div>
+    <div id="partChip" aria-hidden="true"></div>
+    <img id="fallbackBot" src="assets/robot-portrait.jpg" alt="ABSO robot mascot — a silver and black robot with glowing eyes and an ABSO nameplate" hidden>
+
+    <div class="hero-text">
+      <div class="hero-kicker">Web Designer · Mumbai &amp; Panvel</div>
+      <h1 class="mega"><span>ABSO</span></h1>
+      <div class="mega-reflect" aria-hidden="true">ABSO</div>
+      <p class="hero-line">I build websites that work <b>like machines.</b></p>
+      <p class="hero-sub">Fast, premium websites for local businesses — built to take orders, answer customers and grow your shop, even while you sleep.</p>
+
+      <div class="cta-row">
+        <a class="btn primary" href="#work">See My Work
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn ghost" href="https://wa.me/918369461675" target="_blank" rel="noopener">Start on WhatsApp</a>
+      </div>
+
+      <div class="chip-row">
+        <span class="chip">Business Websites</span>
+        <span class="chip">Online Ordering</span>
+        <span class="chip">AI Shop Assistant</span>
+      </div>
+
+      <div id="scrollHint"><span>Scroll to enter the machine</span><span class="chev"></span></div>
+    </div>
+  </section>
+
+  <!-- ============ THE DIVE: scroll drives the camera into the core ============ -->
+  <section id="gateway" aria-label="Entering the robot">
+    <div id="gateSticky">
+      <div id="diveCap1" class="dive-cap" aria-hidden="true">Face plate opening…</div>
+      <div id="diveCap2" class="dive-cap" aria-hidden="true">Chest opening — core online…</div>
+      <div id="diveCap3" class="dive-cap" aria-hidden="true">Passing through the core…</div>
+      <div id="diveFinal" aria-hidden="true">
+        <div class="big">You are inside<br><span>the machine</span></div>
+        <p>Every chamber in here is a part of how I work. Keep scrolling — the machine will show you everything.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE BAND ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <div class="mq-group">
+        <span>Business Websites</span><i>✦</i><span>Online Ordering</span><i>✦</i><span>AI Shop Assistant</span><i>✦</i><span>Social Media Setup</span><i>✦</i><span>Websites That Work</span><i>✦</i>
+      </div>
+      <div class="mq-group">
+        <span>Business Websites</span><i>✦</i><span>Online Ordering</span><i>✦</i><span>AI Shop Assistant</span><i>✦</i><span>Social Media Setup</span><i>✦</i><span>Websites That Work</span><i>✦</i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CHAMBER 01 · BRAIN ============ -->
+  <section id="services" class="chamber inside">
+    <div class="wrap">
+      <span class="chamber-tag reveal">Chamber 01 · The Brain</span>
+      <h2 class="title reveal">What <span class="chrome">I Do</span></h2>
+      <p class="lead reveal">The control room of the machine. Four systems, one goal — a website that works for your business like a full-time employee.</p>
+
+      <div class="grid c2 c4">
+        <article class="scard reveal">
+          <span class="screw tl"></span><span class="screw tr"></span>
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v11h16V10l-1.2-5H5.2L4 10zm1.8 0h12.4l.7-3H5.1l.7 3zM9 21v-6h6v6h-2.2v-3.8H11V21H9z"/></svg></div>
+          <h3>Business Websites</h3>
+          <p>Premium, fast websites for shops, boutiques, salons and brands — designed to turn visitors into customers, not just look pretty.</p>
+        </article>
+        <article class="scard reveal">
+          <span class="screw tl"></span><span class="screw tr"></span>
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 2h3l2.6 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L21.5 6H6"/></svg></div>
+          <h3>Online Ordering Systems</h3>
+          <p>Your own ordering machine — menu, cart, UPI payment and orders straight to your WhatsApp. No middleman apps eating your profit.</p>
+        </article>
+        <article class="scard reveal">
+          <span class="screw tl"></span><span class="screw tr"></span>
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a1 1 0 0 1 1 1v1.1A7 7 0 0 1 19 11v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5a7 7 0 0 1 6-6.9V3a1 1 0 0 1 1-1zM9 12.5A1.75 1.75 0 1 0 9 16a1.75 1.75 0 0 0 0-3.5zm6 0A1.75 1.75 0 1 0 15 16a1.75 1.75 0 0 0 0-3.5zM2 12h2v5H2zM20 12h2v5h-2z"/></svg></div>
+          <h3>AI Assistant for Shops</h3>
+          <p>A smart assistant on your website and WhatsApp that answers customers, shares prices and takes orders — day and night, in their language.</p>
+        </article>
+        <article class="scard reveal">
+          <span class="screw tl"></span><span class="screw tr"></span>
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M18 16.1a3 3 0 0 0-2 .8L8.9 12.7a3.2 3.2 0 0 0 0-1.4l7-4.1a3 3 0 1 0-.9-1.6L8 9.7a3 3 0 1 0 0 4.6l7.1 4.2a3 3 0 1 0 2.9-2.4z"/></svg></div>
+          <h3>Social Media Setup</h3>
+          <p>Instagram and Facebook set up like a showroom — clean profile, right links, and everything connected to your website and WhatsApp.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHAMBER 02 · THE CORE ============ -->
+  <section id="work" class="chamber inside">
+    <div class="wrap">
+      <span class="chamber-tag reveal">Chamber 02 · The Core</span>
+      <h2 class="title reveal">My <span class="chrome">Work</span></h2>
+      <p class="lead reveal">The heart of the machine — where every new website is assembled, polished and tested before it rolls out into the world.</p>
+
+      <div class="screen reveal" style="margin-top:30px">
+        <div class="bar"><i style="background:#8fa5c9"></i><i style="background:#19b6ff"></i><i style="background:#1668ff"></i><span class="t">ABSO · Control Screen</span></div>
+        <img src="assets/robot-pointing.jpg" alt="The ABSO robot pointing at a luxury website on a big screen" loading="lazy">
+        <div class="scan"></div>
+      </div>
+
+      <div class="bench reveal">
+        <div class="bgear"><svg viewBox="0 0 100 100"><use href="#gearShape"/></svg></div>
+        <h3>New Builds In Progress</h3>
+        <p>My latest projects are on the workbench right now — being designed, built and tested. As each one is finished, it will take its place here, in the core of the machine.</p>
+        <div class="bstep"><span><b>01</b> Designing</span><span><b>02</b> Building</span><span><b>03</b> Testing</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHAMBER 03 · WORKSHOP ============ -->
+  <section id="process" class="chamber inside">
+    <div class="wrap">
+      <span class="chamber-tag reveal">Chamber 03 · The Workshop</span>
+      <h2 class="title reveal">How <span class="chrome">I Work</span></h2>
+      <p class="lead reveal">No confusion, no long process. Four steps and your machine is running.</p>
+
+      <div class="steps">
+        <div class="step reveal"><div class="num">01</div><h3>We Talk</h3><p>A short chat about your business — what you sell, who your customers are, what you want the website to do.</p></div>
+        <div class="step reveal"><div class="num">02</div><h3>Free Preview</h3><p>I build your homepage first — completely free. You see exactly what you are getting before you pay anything.</p></div>
+        <div class="step reveal"><div class="num">03</div><h3>I Build</h3><p>You approve the preview, I build the full website — fast, premium and made for phones first, because your customers are on phones.</p></div>
+        <div class="step reveal"><div class="num">04</div><h3>Launch &amp; Support</h3><p>Your site goes live, connected to your WhatsApp and social media — and I stay available after launch for support.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHAMBER 04 · GUARD CHAMBER ============ -->
+  <section id="dontdo" class="chamber">
+    <div class="wrap">
+      <span class="chamber-tag reveal">Chamber 04 · The Guard Chamber</span>
+      <h2 class="title reveal">What I <span class="no-word">Don't</span> Do</h2>
+      <p class="lead reveal">Every good machine has parts it refuses to run. These are mine — so you know exactly what you will never get from me.</p>
+
+      <div class="dlist">
+        <div class="ditem reveal"><span class="x">✕</span><div><h3>No Copied Templates</h3><p>Your website is designed for your business — never a ready-made template that ten other shops are already using.</p></div></div>
+        <div class="ditem reveal"><span class="x">✕</span><div><h3>No Slow, Heavy Pages</h3><p>If a page makes your customer wait, it makes you lose money. Everything I build is light and opens fast.</p></div></div>
+        <div class="ditem reveal"><span class="x">✕</span><div><h3>No Fake Promises</h3><p>I will tell you honestly what a website can and cannot do for your business — before you spend a single rupee.</p></div></div>
+        <div class="ditem reveal"><span class="x">✕</span><div><h3>No Hidden Costs</h3><p>The price we agree is the price you pay. Anything extra is discussed openly, in advance — never as a surprise.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHAMBER 05 · POWER CORE ============ -->
+  <section id="packages" class="chamber inside">
+    <div class="wrap">
+      <span class="chamber-tag reveal">Chamber 05 · The Power Core</span>
+      <h2 class="title reveal">Packages</h2>
+      <p class="lead reveal">Three machines, three power levels. Pick the one your business needs today — upgrade any time.</p>
+
+      <div class="pgrid">
+        <div class="pcard reveal">
+          <h3>Starter</h3>
+          <div class="price">₹50,000</div>
+          <p class="was">For a strong online start</p>
+          <ul>
+            <li>Premium business website</li>
+            <li>Mobile-first design</li>
+            <li>WhatsApp chat button</li>
+            <li>Google Maps &amp; contact setup</li>
+          </ul>
+          <a class="btn ghost" href="https://wa.me/918369461675?text=Hi%2C%20I%20am%20interested%20in%20the%20Starter%20website%20package." target="_blank" rel="noopener">Choose Starter</a>
+        </div>
+
+        <div class="pcard hot reveal">
+          <span class="badge">Most Popular</span>
+          <h3>Business</h3>
+          <div class="price">₹1,00,000</div>
+          <p class="was">For businesses ready to sell online</p>
+          <ul>
+            <li>Everything in Starter</li>
+            <li>Online ordering / enquiry system</li>
+            <li>UPI payment setup</li>
+            <li>Social media setup</li>
+            <li>Priority support</li>
+          </ul>
+          <a class="btn primary" href="https://wa.me/918369461675?text=Hi%2C%20I%20am%20interested%20in%20the%20Business%20website%20package." target="_blank" rel="noopener">Choose Business</a>
+        </div>
+
+        <div class="pcard reveal">
+          <h3>Premium</h3>
+          <div class="price">₹2,00,000</div>
+          <p class="was">The complete machine</p>
+          <ul>
+            <li>Everything in Business</li>
+            <li>AI assistant for your shop</li>
+            <li>Advanced animations &amp; 3D</li>
+            <li>Full brand setup</li>
+            <li>Top-priority support</li>
+          </ul>
+          <a class="btn ghost" href="https://wa.me/918369461675?text=Hi%2C%20I%20am%20interested%20in%20the%20Premium%20website%20package." target="_blank" rel="noopener">Go Premium</a>
+        </div>
+      </div>
+
+      <div class="maint reveal">
+        <b>Maintenance — ₹4,999/month</b>
+        <span>Updates, small changes and peace of mind. Your machine stays serviced, always.</span>
+      </div>
+      <p class="split-note reveal">Simple payment terms: <b>50% advance, 50% on delivery.</b> No hidden costs — ever.</p>
+    </div>
+  </section>
+
+  <!-- ============ DEEP CORE · CONTACT ============ -->
+  <section id="contact" class="chamber inside">
+    <div id="coreGlow"></div>
+    <div class="wrap">
+      <span class="chamber-tag reveal">The Deep Core</span>
+      <h2 class="title reveal">Start Your <span class="chrome">Machine</span></h2>
+      <p class="lead reveal" style="margin:0 auto">You reached the heart of the machine. One tap from here, and we start building yours.</p>
+
+      <div class="screen reveal">
+        <div class="bar"><i style="background:#8fa5c9"></i><i style="background:#19b6ff"></i><i style="background:#1668ff"></i><span class="t">ABSO · Core Online</span></div>
+        <img src="assets/robot-thumbsup.jpg" alt="The ABSO robot giving a thumbs-up at a desk with a laptop showing ABSO Projects" loading="lazy">
+        <div class="scan"></div>
+      </div>
+
+      <div class="reveal">
+        <a class="wa-btn" href="https://wa.me/918369461675?text=Hi%20ABSO%2C%20I%20want%20a%20website%20for%20my%20business." target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Chat on WhatsApp
+        </a>
+        <p class="dm-line">Or DM <b>'WEBSITE'</b> on Instagram to get started — <a href="https://instagram.com/abso.in" target="_blank" rel="noopener">@abso.in</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <img class="foot-mark" src="assets/robot-mark.png" alt="The ABSO robot" width="180" height="180" loading="lazy">
+  <div class="foot-name chrome-name" aria-hidden="true">ABSO</div>
+  <b>ABSO</b> — Websites that work like machines.<br>
+  Web Designer · Mumbai &amp; Panvel · © 2026 ABSO. All rights reserved.
+</footer>
+
+<script src="assets/three.min.js"></script>
+<script src="assets/GLTFLoader.js"></script>
+<script src="assets/shaderkit.js"></script>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/ScrollTrigger.min.js"></script>
+<script src="assets/lenis.min.js"></script>
+<script src="assets/v4.js"></script>
+</body>
+</html>
