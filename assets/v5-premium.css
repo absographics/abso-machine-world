@@ -1,0 +1,134 @@
+/* ================= V5 PREMIUM LAYER =================
+   Learned-skill upgrades, own vanilla code (no CDN bloat):
+   - vgpu WebGPU panels (holo / core / liquid) over CSS-gradient finishes
+   - Casberry-style particle field (own 2D canvas, silver -> electric blue)
+   - OriginKit / MagicUI / ReactBits-style components ported to vanilla:
+     spotlight glow cards, animated border beam, morphing headline word,
+     magnetic buttons, scramble chamber tags
+   - DaisyUI-style clean component structure (btn / badge / chip / card)
+     hand-written in CSS, pearl / silver / electric-blue, never dark. */
+
+/* ---------- Casberry-style particle field ---------- */
+#particles{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.5}
+
+/* ---------- DaisyUI-style component polish (CSS only) ---------- */
+.badge,.chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip::before{content:'';flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:var(--blue);
+  box-shadow:0 0 0 3px rgba(22,104,255,.16)}
+.btn:focus-visible,.wa-btn:focus-visible,a:focus-visible{outline:3px solid rgba(25,182,255,.65);outline-offset:3px}
+.chamber-tag{cursor:pointer;user-select:none;-webkit-user-select:none}
+
+/* ---------- Morphing headline word (ReactBits RotatingText style) ---------- */
+.morph-word{display:inline-block;color:var(--blue);white-space:nowrap;overflow:hidden;
+  vertical-align:bottom;text-align:center}
+.morph-word .mw-in{display:inline-block;will-change:transform,opacity,filter}
+.morph-word.mw-out .mw-in{animation:mwOut .2s ease-in forwards}
+.morph-word.mw-in-anim .mw-in{animation:mwIn .45s cubic-bezier(.2,.9,.25,1.2) forwards}
+@keyframes mwOut{to{transform:translateY(-70%);opacity:0;filter:blur(6px)}}
+@keyframes mwIn{from{transform:translateY(80%);opacity:0;filter:blur(6px)}to{transform:translateY(0);opacity:1;filter:blur(0)}}
+
+/* ---------- Spotlight glow cards (MagicUI / Aceternity style) ---------- */
+.spot{position:relative}
+.spot::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  opacity:0;transition:opacity .35s ease;z-index:1;
+  background:radial-gradient(340px circle at var(--sx,50%) var(--sy,50%),
+    rgba(25,182,255,.20),rgba(22,104,255,.08) 42%,transparent 68%)}
+.spot.spot-on::after{opacity:1}
+.spot>*{position:relative;z-index:2}
+/* keep the service-card top rail above the glow */
+.scard.spot::before{z-index:3}
+
+/* ---------- Animated border beam on featured pricing (MagicUI style) ---------- */
+@property --beam-a{syntax:'<angle>';initial-value:0deg;inherits:false}
+.pcard.hot .beam{position:absolute;inset:-2px;border-radius:26px;pointer-events:none;z-index:4;
+  padding:2px;
+  background:conic-gradient(from var(--beam-a),
+    transparent 0deg,transparent 205deg,#19b6ff 272deg,#ffffff 318deg,#1668ff 360deg);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  animation:beamSpin 4.5s linear infinite}
+@keyframes beamSpin{to{--beam-a:360deg}}
+/* engines without @property: gentle travelling sheen instead */
+@supports not (background:conic-gradient(from var(--beam-a),red,blue)){
+  .pcard.hot .beam{background:linear-gradient(115deg,transparent 30%,rgba(25,182,255,.85) 50%,transparent 70%);
+    background-size:250% 100%;animation:beamSheen 3.2s ease-in-out infinite}
+  @keyframes beamSheen{0%{background-position:120% 0}100%{background-position:-120% 0}}
+}
+
+/* ---------- Magnetic primary buttons (desktop, JS-driven) ---------- */
+.magnetic{will-change:transform}
+
+/* ---------- vgpu WebGPU panels ---------- */
+.gpu-panel{position:relative;border-radius:24px;overflow:hidden;isolation:isolate;
+  border:1px solid #b9c8e2;box-shadow:0 30px 60px rgba(31,58,110,.18),inset 0 1px 0 #fff;
+  touch-action:pan-y;cursor:pointer;margin-top:30px}
+.gpu-panel .gpu-finish{position:absolute;inset:0;z-index:0}
+.gpu-panel canvas.gpu-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;
+  opacity:0;transition:opacity .8s ease}
+.gpu-panel.gpu-live canvas.gpu-canvas{opacity:1}
+.gpu-panel.gpu-static canvas.gpu-canvas{display:none}
+/* premium static finishes — the designed look even without WebGPU */
+.gpu-panel[data-effect="holo"] .gpu-finish{
+  background:
+    radial-gradient(520px 260px at 78% 18%,rgba(25,182,255,.55),transparent 62%),
+    radial-gradient(420px 240px at 12% 88%,rgba(124,92,255,.28),transparent 60%),
+    linear-gradient(118deg,#fdfdff 0%,#c9d8f2 26%,#7fa8ec 48%,#e8f1ff 66%,#1668ff 88%,#9fc6ff 100%);
+  background-size:160% 160%;animation:finishDrift 9s ease-in-out infinite alternate}
+.gpu-panel[data-effect="liquid"] .gpu-finish{
+  background:
+    radial-gradient(480px 220px at 20% 20%,rgba(255,255,255,.9),transparent 55%),
+    radial-gradient(560px 300px at 85% 90%,rgba(22,104,255,.65),transparent 62%),
+    linear-gradient(125deg,#f4f7fc 0%,#aebfd9 34%,#5f7ba6 52%,#dbe7f8 70%,#2f7bff 100%);
+  background-size:170% 170%;animation:finishDrift 11s ease-in-out infinite alternate-reverse}
+.gpu-panel[data-effect="core"] .gpu-finish{
+  background:
+    radial-gradient(circle at 50% 50%,#ffffff 0 7%,#9fdcff 12%,#2f7bff 20%,rgba(47,123,255,.28) 34%,transparent 52%),
+    repeating-radial-gradient(circle at 50% 50%,transparent 0 34px,rgba(90,120,180,.16) 34px 36px),
+    linear-gradient(180deg,#f7fafd,#e6edf8)}
+@keyframes finishDrift{from{background-position:0% 30%}to{background-position:100% 70%}}
+/* machined inner frame + gloss */
+.gpu-panel::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 2px 0 rgba(255,255,255,.8),inset 0 -14px 28px rgba(31,58,110,.14)}
+.gpu-panel::after{content:'';position:absolute;left:0;right:0;top:0;height:46%;z-index:3;pointer-events:none;
+  border-radius:24px 24px 50% 50%/24px 24px 34px 34px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0))}
+.gpu-label{position:absolute;left:16px;bottom:14px;z-index:4;pointer-events:none;
+  font-family:'Anton',sans-serif;font-size:clamp(17px,4.6vw,24px);letter-spacing:.06em;text-transform:uppercase;
+  color:#12264d;text-shadow:0 1px 0 rgba(255,255,255,.85),0 6px 18px rgba(255,255,255,.55)}
+.gpu-label small{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.26em;color:#33507e;margin-top:3px}
+.gpu-status{position:absolute;right:12px;top:12px;z-index:4;pointer-events:none;
+  display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 24px);
+  background:rgba(255,255,255,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1px solid #b9c8e2;border-radius:99px;padding:6px 12px;
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#39507c;
+  box-shadow:0 8px 18px rgba(31,58,110,.16)}
+.gpu-status .dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:#93a7c6}
+.gpu-status.live .dot{background:#19b6ff;box-shadow:0 0 0 4px rgba(25,182,255,.22);animation:pulse 1.6s ease-in-out infinite}
+.gpu-holo{height:190px}
+.gpu-core{height:min(320px,72vw)}
+.gpu-liquid{height:150px}
+@media(min-width:820px){
+  .gpu-holo{height:230px}.gpu-core{height:360px}.gpu-liquid{height:180px}
+}
+
+/* ---------- Light machine polish: no dark sections, ever ---------- */
+.screen{background:linear-gradient(160deg,#fdfdff,#dbe5f4 55%,#b9cbe6);
+  box-shadow:0 34px 64px rgba(31,58,110,.24),inset 0 0 0 2px rgba(255,255,255,.8),inset 0 -3px 0 rgba(140,165,205,.45)}
+.screen .bar .t{color:#33507e}
+.screen .scan{background:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 3px,transparent 3px 6px)}
+.ditem .x{background:linear-gradient(150deg,#4a94ff,#0a4fd6);border-color:#0a4fd6;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 16px rgba(22,104,255,.30)}
+#dontdo{background:linear-gradient(180deg,rgba(240,244,251,.92),rgba(226,234,248,.94))}
+footer{background:rgba(255,255,255,.88)}
+.chamber{background:linear-gradient(180deg,rgba(248,250,253,.82),rgba(233,239,249,.88))}
+
+@media (prefers-reduced-motion: reduce){
+  .gpu-panel .gpu-finish{animation:none}
+  .pcard.hot .beam{animation:none}
+  .morph-word{transition:none}
+  #particles{display:none}
+}
+
+@media(max-width:640px){#hero .chip{font-size:10.5px;padding:6px 8px;gap:5px}}
+@media(min-width:820px){#hero .hero-line{max-width:680px;white-space:nowrap}}
