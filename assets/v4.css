@@ -1,0 +1,64 @@
+/* ================= V4 — THE REAL MACHINE =================
+   One fixed WebGL stage: energy field, the Blender-built robot, the
+   liquid-chrome name and the metallic wipe all live on #gl. The DOM
+   only carries text, panels and touch layers. */
+
+/* ---------- Hero: robot floats above, words anchor below ---------- */
+#hero{position:relative;justify-content:flex-end;padding:96px 20px 40px}
+#hero h1.mega{font-size:clamp(50px,9vw,84px)}
+#hero .mega-reflect{display:none}
+#hero .hero-sub{max-width:600px}
+#hero .cta-row{margin-top:18px}
+#hero .chip-row{margin-top:14px}
+#hero #scrollHint{margin-top:20px}
+.hero-text{position:relative;z-index:6;text-align:center;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.hero-text a,.hero-text .btn{pointer-events:auto}
+.hero-kicker{margin-top:0}
+#fallbackBot{width:min(300px,72vw);aspect-ratio:1;object-fit:cover;border-radius:50%;border:5px solid #fff;box-shadow:0 30px 60px rgba(31,58,110,.3);margin:0 auto 8px;position:relative;z-index:6}
+#fallbackBot[hidden]{display:none}
+
+/* Drag / tap layer over the robot (hero only) */
+#dragLayer{position:absolute;top:0;left:0;right:0;height:56svh;z-index:5;touch-action:pan-y;cursor:grab}
+#dragLayer:active{cursor:grabbing}
+#dragLayer.off{pointer-events:none}
+#partChip{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-140%);
+  font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--blue2);
+  background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:99px;padding:6px 13px;
+  box-shadow:0 10px 24px rgba(31,58,110,.18);opacity:0;transition:opacity .25s ease;white-space:nowrap}
+#partChip.on{opacity:1}
+
+/* ---------- The dive: a long scroll runway with a sticky stage ---------- */
+#gateway{height:380vh;padding:0;overflow:visible;background:transparent}
+#gateSticky{position:sticky;top:0;height:100svh;overflow:hidden}
+.dive-cap{position:absolute;left:50%;bottom:15svh;transform:translateX(-50%);z-index:6;
+  font-family:'Anton',sans-serif;font-size:clamp(17px,4.6vw,26px);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--graphite);background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:99px;
+  padding:10px 22px;box-shadow:0 14px 34px rgba(31,58,110,.16);backdrop-filter:blur(6px);
+  opacity:0;white-space:nowrap;pointer-events:none}
+#diveFinal{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  text-align:center;padding:0 24px 13svh;opacity:0;pointer-events:none}
+#diveFinal .big{font-family:'Anton',sans-serif;font-size:clamp(38px,10vw,64px);line-height:1.04;text-transform:uppercase;color:var(--ink)}
+#diveFinal .big span{background:var(--chrome-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+#diveFinal p{margin-top:14px;max-width:440px;color:var(--steel);font-size:16px}
+
+#gl2{position:fixed;inset:0;width:100%;height:100%;z-index:120;pointer-events:none}
+
+/* Core-entry flash */
+#coreFlash{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.98) 0%,rgba(160,205,255,.85) 34%,rgba(47,123,255,.35) 62%,transparent 78%)}
+
+/* ---------- Inside the machine: chambers sit on a soft pearl skin
+   so copy stays readable while the energy field breathes behind ---------- */
+.chamber{background:linear-gradient(180deg,rgba(246,248,252,.85),rgba(234,239,248,.89))}
+.marquee{background:rgba(255,255,255,.72)}
+footer{background:rgba(255,255,255,.82)}
+
+/* Intro: boot UI rides the closed panels; the name itself is WebGL now */
+#intro{cursor:pointer}
+#intro.gone{pointer-events:none}
+#tapSkip{margin-top:14px;color:var(--muted);font-size:11px;letter-spacing:.3em;text-transform:uppercase;animation:skipPulse 1.6s ease-in-out infinite}
+@keyframes skipPulse{0%,100%{opacity:.45}50%{opacity:1}}
+
+@media (prefers-reduced-motion: reduce){
+  #dragLayer{display:none}
+}
