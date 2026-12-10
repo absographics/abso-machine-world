@@ -1,10 +1,11 @@
 /* ================= V4 — THE REAL MACHINE =================
    One fixed WebGL stage carries the whole journey:
-   boot panels split open on a liquid-chrome ABSO name (real extruded
-   geometry + ShaderKit), the Blender-built robot.glb floats in an
-   energy field (drag to spin, tap a part), scroll then flies the
-   camera through a staged explosion of its named parts into the
-   core, and every chamber change is veiled by the metallic wipe.
+   boot panels split open on the ABSO wordmark (DOM, in abso's own
+   italic chrome logo style — it flies into the header as the hero
+   settles), the Blender-built robot.glb floats in an energy field
+   (drag to spin, tap a part), scroll then flies the camera through
+   a staged explosion of its named parts into the core, and every
+   chamber change is veiled by the metallic wipe.
    Sound is the V3 synthesised engine — loud, limiter-protected. */
 (function(){
 'use strict';
@@ -115,10 +116,15 @@ $$('a[href^="#"]').forEach(function(a){
 /* ================= THREE — the stage ================= */
 var stage='intro';               /* intro | hero | dive | inside */
 var modelReady=false, introDone=false, glOK=false;
-var renderer,scene,camera,bot=null,fieldMat,chromeMat,coreMat,wipeMat,wipeScene,wipeCam,wipeRenderer;
+var renderer,scene,camera,bot=null,fieldMat,coreMat,wipeMat,wipeScene,wipeCam,wipeRenderer;
 var shaderMats=[], wipeCleared=true;
 var partsFound=[], partRecs=[], gearNodes=[];
-var textGroup=null, letters=[];
+var introWord=$('#introWord'), brandName=$('#brand .bname');
+/* The composed figure, measured from the GLB (halo width, feet to head
+   top, centre height) in model units — framing is computed from this,
+   never guessed. The loose exterior gears sit outside this box and are
+   tucked away at rest (see the part registry). */
+var FIG={w:3.78,h:4.40,y0:0.02,cy:2.21};
 var fitDist=9.2, diveP=0, lastBeat=-1, botScaleTarget=0.95, stackSpin=[];
 var HERO_POS=[0.8,2.45,9.2], HERO_LOOK=[0,2.02,0], insideTween=null;
 var spinY=0, spinVel=0, lastTouch=0;
@@ -126,15 +132,20 @@ var spinY=0, spinVel=0, lastTouch=0;
 function makeStudioEnv(){
   var ec=document.createElement('canvas'); ec.width=1024; ec.height=512;
   var g=ec.getContext('2d');
+  /* High-contrast studio: bright softboxes for highlights, a DEEP
+     graphite horizon band and a dark floor so the chrome picks up dark
+     reflections too — bright-on-bright was washing the robot out. */
   var grad=g.createLinearGradient(0,0,0,512);
-  grad.addColorStop(0,'#ffffff'); grad.addColorStop(0.42,'#c3d6f7');
-  grad.addColorStop(0.55,'#5f83c4'); grad.addColorStop(0.64,'#eaf1fd');
-  grad.addColorStop(1,'#8fa9d4');
+  grad.addColorStop(0,'#ffffff'); grad.addColorStop(0.30,'#d9e4f4');
+  grad.addColorStop(0.44,'#93a9c9'); grad.addColorStop(0.52,'#131d2f');
+  grad.addColorStop(0.58,'#24334d'); grad.addColorStop(0.72,'#5d7498');
+  grad.addColorStop(1,'#2c3f5c');
   g.fillStyle=grad; g.fillRect(0,0,1024,512);
-  g.fillStyle='rgba(255,255,255,0.95)';
-  g.fillRect(110,110,190,120); g.fillRect(630,80,250,160); g.fillRect(415,300,160,95);
-  g.fillStyle='rgba(25,120,255,0.55)'; g.fillRect(885,250,95,190);
-  g.fillStyle='rgba(20,40,90,0.35)'; g.fillRect(300,330,220,60);
+  g.fillStyle='rgba(255,255,255,0.97)';
+  g.fillRect(110,100,190,120); g.fillRect(630,70,250,160); g.fillRect(415,290,160,90);
+  g.fillStyle='rgba(10,16,28,0.88)'; g.fillRect(905,90,105,170);
+  g.fillStyle='rgba(25,120,255,0.55)'; g.fillRect(885,300,95,150);
+  g.fillStyle='rgba(8,12,22,0.55)'; g.fillRect(300,330,220,60);
   var tex=new THREE.CanvasTexture(ec);
   tex.mapping=THREE.EquirectangularReflectionMapping;
   tex.encoding=THREE.sRGBEncoding;
@@ -145,65 +156,18 @@ function computeFit(){
   camera.aspect=aspect;
   botScaleTarget=aspect<0.8?0.62:(aspect<1.2?0.66:0.68);
   var tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-  var frac=aspect<0.8?0.30:0.34;
-  var distFrac=(4.45*botScaleTarget)/(2*tan*frac);
-  var distW=(2.85*botScaleTarget+0.4)/(tan*Math.max(aspect,0.3));
-  fitDist=Math.max(distFrac,distW)*1.02;
+  /* Distance from the MEASURED figure box: the robot's height takes a
+     fixed share of the screen height, its width a fixed share of the
+     width — the whole figure (halo to feet) always fits. */
+  /* Short viewports give the hero copy block a bigger share of the
+     screen, so the robot takes a smaller share there (height-aware). */
+  var shortVp=innerHeight<840;
+  var fH=aspect<0.8?0.30:(shortVp?0.24:0.34);
+  var fW=aspect<0.8?0.90:0.62;
+  var dH=(FIG.h*botScaleTarget)/(2*tan*fH);
+  var dW=(FIG.w*botScaleTarget)/(2*tan*Math.max(aspect,0.3)*fW);
+  fitDist=Math.max(dH,dW)*1.03;
   camera.updateProjectionMatrix();
-}
-
-/* Mini typeface parser — the font only uses m / l / q commands */
-function glyphShape(font,ch){
-  var g=font.glyphs[ch];
-  if(!g||!g.o) return null;
-  var toks=g.o.split(' '), subs=[], cur=null, i=0;
-  function num(){return parseFloat(toks[i++]);}
-  while(i<toks.length){
-    var c=toks[i++];
-    if(c==='m'){ if(cur)subs.push(cur); cur=new THREE.Path(); cur.moveTo(num(),num()); }
-    else if(c==='l'&&cur){ cur.lineTo(num(),num()); }
-    else if(c==='q'&&cur){ var a=num(),b=num(),cc=num(),d=num(); cur.quadraticCurveTo(a,b,cc,d); }
-  }
-  if(cur)subs.push(cur);
-  function poly(p){return p.getPoints(18);}
-  function area(pts){var a=0;for(var k=0;k<pts.length;k++){var p=pts[k],q=pts[(k+1)%pts.length];a+=p.x*q.y-q.x*p.y;}return a/2;}
-  function inside(pt,pol){var inn=false;for(var k=0,j=pol.length-1;k<pol.length;j=k++){var xi=pol[k].x,yi=pol[k].y,xj=pol[j].x,yj=pol[j].y;if(((yi>pt.y)!==(yj>pt.y))&&(pt.x<(xj-xi)*(pt.y-yi)/(yj-yi)+xi)){inn=!inn;}}return inn;}
-  var polys=subs.map(poly), areas=polys.map(area);
-  var oi=0; areas.forEach(function(a,k){if(Math.abs(a)>Math.abs(areas[oi]))oi=k;});
-  var shape=new THREE.Shape(); shape.curves=subs[oi].curves; shape.autoClose=true;
-  subs.forEach(function(p,k){
-    if(k===oi)return;
-    if(inside(polys[k][0],polys[oi])){ var h=new THREE.Path(); h.curves=p.curves; h.autoClose=true; shape.holes.push(h); }
-  });
-  return {shape:shape,ha:g.ha||600};
-}
-function buildName(font){
-  chromeMat=ShaderKit.liquidChrome({flow:0.32,contrast:1.2,fresnelPower:2.6});
-  shaderMats.push(chromeMat);
-  var size=1.18, scale=size/font.resolution, track=0.09;
-  textGroup=new THREE.Group();
-  var word='ABSO', total=0, items=[];
-  word.split('').forEach(function(ch){
-    var gs=glyphShape(font,ch); if(!gs)return;
-    var geo=new THREE.ExtrudeGeometry(gs.shape,{depth:300,bevelEnabled:true,bevelThickness:34,bevelSize:22,bevelSegments:2,curveSegments:12,steps:1});
-    geo.scale(scale,scale,scale);
-    geo.computeBoundingBox();
-    var bb=geo.boundingBox, cx=(bb.max.x+bb.min.x)/2, cy=(bb.max.y+bb.min.y)/2, cz=(bb.max.z+bb.min.z)/2;
-    geo.translate(-cx,-cy,-cz);
-    var mesh=new THREE.Mesh(geo,chromeMat);
-    items.push({mesh:mesh,w:gs.ha*scale});
-    total+=gs.ha*scale+track;
-  });
-  total-=track;
-  var x=-total/2;
-  items.forEach(function(it){
-    it.mesh.position.x=x+it.w/2;
-    it.homeX=it.mesh.position.x;
-    x+=it.w+track;
-    textGroup.add(it.mesh); letters.push(it.mesh);
-  });
-  textGroup.position.set(0,2.12,0.4);
-  scene.add(textGroup);
 }
 
 /* Named-part explosion registry (directions proven in Phase 1) */
@@ -215,6 +179,7 @@ var WIN={ RingHalo:[0.00,0.35], GearA:[0.05,0.45], GearB:[0.05,0.45], GearC:[0.0
   GearD:[0.08,0.50], FacePlate:[0.25,0.60], Head:[0.35,0.70], ArmL:[0.45,0.80],
   ArmR:[0.45,0.80], ChestPlate:[0.45,0.78], Core:[0.55,0.88] };
 var BOOST={ EyeGlow:2.4, CoreGlow:1.6, CoreRing:1.3, Smile:0.6, LightBlue:2.0, LightCyan:2.0, LightGreen:1.8 };
+var ENVBOOST={ Chrome:1.35, Brushed:1.25, BrushedDark:1.25, SteelDark:1.3, TextSteel:1.4, BlueMetal:1.25, Graphite:1.1 };
 
 function initGL(){
   var canvas=$('#gl');
@@ -223,7 +188,7 @@ function initGL(){
   renderer.setSize(innerWidth,innerHeight);
   renderer.outputEncoding=THREE.sRGBEncoding;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.07;
+  renderer.toneMappingExposure=1.03;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   scene=new THREE.Scene();
@@ -232,18 +197,18 @@ function initGL(){
   computeFit();
   introCam();
 
-  var key=new THREE.DirectionalLight(0xffffff,1.15);
+  var key=new THREE.DirectionalLight(0xffffff,1.3);
   key.position.set(5,9,6); key.castShadow=true;
   key.shadow.mapSize.set(2048,2048);
   key.shadow.camera.left=-5; key.shadow.camera.right=5;
   key.shadow.camera.top=6; key.shadow.camera.bottom=-2;
   key.shadow.bias=-0.0004;
   scene.add(key);
-  var rim=new THREE.DirectionalLight(0x9db9ff,0.55);
+  var rim=new THREE.DirectionalLight(0x9db9ff,0.65);
   rim.position.set(-6,4,-6); scene.add(rim);
-  scene.add(new THREE.HemisphereLight(0xdfe9ff,0x8a97ad,0.5));
+  scene.add(new THREE.HemisphereLight(0xdfe9ff,0x8a97ad,0.42));
 
-  var ground=new THREE.Mesh(new THREE.CircleGeometry(10,48),new THREE.ShadowMaterial({opacity:0.15}));
+  var ground=new THREE.Mesh(new THREE.CircleGeometry(10,48),new THREE.ShadowMaterial({opacity:0.27}));
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
   scene.add(ground);
 
@@ -266,15 +231,7 @@ function initGL(){
   wipeRenderer.setSize(innerWidth,innerHeight);
   wipeRenderer.setClearColor(0x000000,0);
 
-  /* The chrome name */
-  fetch('assets/helvetiker_bold.json').then(function(r){return r.json();}).then(function(font){
-    buildName(font);
-    letters.forEach(function(m,i){
-      m.position.y+=2.4; m.rotation.x=-1.5; m.scale.setScalar(0.6);
-      m.userData.homeY=m.position.y-2.4;
-    });
-    if(textGroup){ textGroup.visible=(stage==='intro'); }
-  }).catch(function(){ /* name is enhancement only */ });
+  /* The name is a DOM wordmark now (see #introWord) — no 3D text. */
 
   /* The robot */
   new THREE.GLTFLoader().load('assets/robot.glb',function(gltf){
@@ -284,14 +241,30 @@ function initGL(){
         o.castShadow=true; o.receiveShadow=true;
         var m=o.material;
         if(m&&BOOST[m.name]!==undefined){m.emissiveIntensity=BOOST[m.name];}
+        /* Metals lean harder on the (now high-contrast) environment so
+           the chrome reads as metal, not mist. BlackGlass is left alone
+           so the visor stays deep black. */
+        if(m&&ENVBOOST[m.name]!==undefined){m.envMapIntensity=ENVBOOST[m.name];}
       }
     });
     Object.keys(DIRS).forEach(function(name){
       var node=bot.getObjectByName(name);
       if(!node){partsFound.push(name+':MISSING');return;}
       partsFound.push(name);
-      partRecs.push({name:name,node:node,base:node.position.clone(),dir:DIRS[name],win:WIN[name]});
-      if(name.indexOf('Gear')===0){gearNodes.push(node);}
+      var base=node.position.clone();
+      var isGear=name.indexOf('Gear')===0;
+      if(isGear){
+        /* The model's four exterior gears sit OUTSIDE the body silhouette
+           at rest — on screen they read as floating debris. Tuck their
+           rest position in behind the head/torso and keep them hidden
+           until the dive carries them out (see applyDive). */
+        base.x*=0.42; base.z=base.z*0.5-0.25;
+        if(base.y>3.95)base.y=3.95;
+        node.position.copy(base);
+        node.visible=false;
+        gearNodes.push(node);
+      }
+      partRecs.push({name:name,node:node,base:base,dir:DIRS[name],win:WIN[name],gear:isGear});
     });
     var coreSphere=bot.getObjectByName('CoreSphere');
     if(coreSphere){
@@ -322,30 +295,31 @@ function fallbackMode(){
   var img=$('#fallbackBot');
   if(img){img.hidden=false;}
   var dl=$('#dragLayer'); if(dl){dl.classList.add('off');}
-  if(textGroup){textGroup.visible=false;}
   finishIntroInstant();
   document.title='READY';
 }
 
-/* ================= Camera framings ================= */
+/* ================= Camera framings =================
+   Both framings are computed from the measured figure box (FIG): the
+   robot is CENTRED on x=0 and its centre is placed at a chosen share
+   of the screen height, so halo-to-feet always fits with air around
+   it and never collides with the DOM headline below. */
 function heroCam(){
   var visH=2*fitDist*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-  var target=camera.aspect<0.8?0.27:0.25;
-  var rc=2.2*botScaleTarget;
-  var lookY=rc-(0.5-target)*visH;
-  HERO_POS=[0.8,Math.max(0.9,lookY+0.55),fitDist];
+  var t=camera.aspect<0.8?0.25:(innerHeight<840?0.215:0.225);   /* figure centre, fraction from top */
+  var lookY=FIG.cy*botScaleTarget-(0.5-t)*visH;
+  HERO_POS=[0,lookY+fitDist*0.07,fitDist];
   HERO_LOOK=[0,lookY,0];
   applyCam(HERO_POS[0],HERO_POS[1],HERO_POS[2], HERO_LOOK[0],HERO_LOOK[1],HERO_LOOK[2]);
 }
-function introCam(){ applyCam(0,2.3,fitDist*0.52, 0,2.08,0); }
+function introCam(){
+  var d=fitDist*1.18;
+  var visH=2*d*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  var lookY=FIG.cy*botScaleTarget-(0.5-0.42)*visH;
+  applyCam(0,lookY+d*0.05,d, 0,lookY,0);
+}
 function applyCam(x,y,z,lx,ly,lz){ camera.position.set(x,y,z); camera.lookAt(lx,ly,lz); }
 function layoutStage(){
-  if(textGroup){
-    var tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-    var visW=2*(fitDist*0.52)*tan*camera.aspect;
-    var s=Math.min(1,Math.max(0.36,visW/6.1));
-    textGroup.scale.setScalar(s);
-  }
   if(stage==='hero'){heroCam();}
   else if(stage==='intro'){introCam();}
   else {applyDive(diveP);}
@@ -358,13 +332,17 @@ function startIntro(){
   if(!hasGsap||RM||Q.get('stage')){ finishIntroInstant(); afterSkip(); return; }
   if(lenis){lenis.stop();}
   heroCam(); introCam(); /* record hero framing, restore intro framing */
-  var lPos=letters.map(function(m){return m.position;}),
-      lRot=letters.map(function(m){return m.rotation;}),
-      lScl=letters.map(function(m){return m.scale;});
   var boot={v:0};
   var bar=$('#bootBar'), pct=$('#bootPct');
+  var fly={dx:0,dy:0,sc:0.22};
+  /* The header name waits invisible — the intro wordmark flies into
+     its exact place and hands over to it. */
+  if(brandName){brandName.style.opacity='0';}
+  if(introWord){gsap.set(introWord,{opacity:0,y:48,rotateX:55,scale:0.94,transformPerspective:900});}
   introTl=gsap.timeline({onComplete:function(){
     $('#intro').style.display='none';
+    if(introWord){introWord.style.display='none';}
+    if(brandName){brandName.style.opacity='';}
     stage='hero'; introDone=true;
     if(lenis){lenis.start();}
     document.title='READY';
@@ -379,21 +357,28 @@ function startIntro(){
     .to('#introCore',{autoAlpha:0,duration:0.3,ease:'power1.out'},'split')
     .to('#intro .panel.top',{yPercent:-100,duration:1.0,ease:'power4.inOut'},'split')
     .to('#intro .panel.bot',{yPercent:100,duration:1.0,ease:'power4.inOut'},'split')
-    .to(lPos,{y:0,duration:0.95,stagger:0.08,ease:'power4.out',
-        onStart:function(){ if(textGroup)textGroup.visible=true; }},'split+=0.25')
-    .to(lRot,{x:0,duration:0.95,stagger:0.08,ease:'power4.out'},'split+=0.25')
-    .to(lScl,{x:1,y:1,z:1,duration:0.95,stagger:0.08,ease:'power4.out'},'split+=0.25')
-    .to({},{duration:0.5}) /* hold — the chrome sweep plays */
-    .add(function(){ AudioSys.servo(); })
-    .to(lPos,{x:function(i){return letters[i].userData.flyX;},y:'+=1.7',duration:0.85,ease:'power3.in'},'fly')
-    .to(lRot,{z:function(){return gsap.utils.random(-0.7,0.7);},duration:0.85,ease:'power3.in'},'fly')
-    .to(lScl,{x:0.45,y:0.45,z:0.45,duration:0.85,ease:'power3.in'},'fly')
+    /* The wordmark rises in — italic chrome, shine sweep running */
+    .to(introWord,{opacity:1,y:0,rotateX:0,scale:1,duration:0.95,ease:'power4.out'},'split+=0.30')
+    .to({},{duration:0.55}) /* hold — the sweep crosses the letters */
+    .add(function(){
+      AudioSys.servo();
+      /* Measure the flight into the header at the last moment, so the
+         wordmark lands exactly on the header name. */
+      if(introWord&&brandName){
+        var wr=introWord.getBoundingClientRect(), br=brandName.getBoundingClientRect();
+        fly.dx=(br.left+br.width/2)-(wr.left+wr.width/2);
+        fly.dy=(br.top+br.height/2)-(wr.top+wr.height/2);
+        fly.sc=Math.max(0.08,br.height/Math.max(wr.height,1));
+      }
+    })
+    .to(introWord,{x:function(){return fly.dx;},y:function(){return fly.dy;},
+        scale:function(){return fly.sc;},duration:0.9,ease:'power3.inOut'},'fly')
+    .to(brandName,{opacity:1,duration:0.3,ease:'power1.out'},'fly+=0.58')
+    .to(introWord,{opacity:0,duration:0.3,ease:'power1.in'},'fly+=0.60')
     .to(bot?bot.scale:{},{x:botScaleTarget,y:botScaleTarget,z:botScaleTarget,duration:1.0,ease:'back.out(1.4)'},'fly')
     .to(camera.position,{x:HERO_POS[0],y:HERO_POS[1],z:HERO_POS[2],duration:1.15,ease:'power3.inOut',
         onUpdate:function(){camera.lookAt(HERO_LOOK[0],HERO_LOOK[1],HERO_LOOK[2]);}},'fly')
-    .fromTo('.hero-text > *',{y:36,autoAlpha:0},{y:0,autoAlpha:1,duration:0.9,stagger:0.07,ease:'power3.out',
-        onComplete:function(){ if(textGroup)textGroup.visible=false; }},'fly+=0.35');
-  letters.forEach(function(m){ m.userData.flyX=(m.userData.homeX||m.position.x)*2.7; });
+    .fromTo('.hero-text > *',{y:36,autoAlpha:0},{y:0,autoAlpha:1,duration:0.9,stagger:0.07,ease:'power3.out'},'fly+=0.35');
 }
 function afterSkip(){
   if(Q.get('stage')==='dive'){
@@ -405,7 +390,8 @@ function afterSkip(){
 function finishIntroInstant(){
   if(introTl){introTl.kill(); introTl=null;}
   var intro=$('#intro'); if(intro){intro.style.display='none';}
-  if(textGroup){textGroup.visible=false;}
+  if(introWord){introWord.style.display='none';}
+  if(brandName){brandName.style.opacity='';}
   if(bot){bot.scale.setScalar(botScaleTarget);}
   if(glOK&&camera){heroCam();}
   if(hasGsap){gsap.set('.hero-text > *',{clearProps:'all',opacity:1});}
@@ -492,6 +478,9 @@ function applyDive(p,fromScroll){
   partRecs.forEach(function(r){
     var lt=Math.min(1,Math.max(0,(p-r.win[0])/(r.win[1]-r.win[0])));
     var e=smooth(lt);
+    /* Exterior gears stay hidden at rest and emerge from behind the
+       body as the dive opens the machine. */
+    if(r.gear){r.node.visible=e>0.002;}
     r.node.position.set(r.base.x+r.dir[0]*e*1.12, r.base.y+r.dir[1]*e*1.12, r.base.z+r.dir[2]*e*1.12);
     if(r.name==='ArmL'){r.node.rotation.z=0.38*e;}
     if(r.name==='ArmR'){r.node.rotation.z=-0.38*e;}
@@ -699,7 +688,32 @@ window.__V4={
   setWipe:function(v){ if(wipeMat)wipeMat.uniforms.uProgress.value=v; },
   skipIntro:function(){ finishIntroInstant(); },
   scrollToY:function(y){ if(lenis){lenis.scrollTo(y,{immediate:true,force:true});} else {window.scrollTo(0,y);} },
-  lettersY:function(){ return letters.length? letters[0].position.y : null; },
+  has3DName:function(){ return false; }, /* the 3D text is gone by design */
+  wordmark:function(){
+    return { introDisplay: introWord? introWord.style.display : 'absent',
+             introOpacity: introWord? getComputedStyle(introWord).opacity : null,
+             brandOpacity: brandName? (brandName.style.opacity||'') : null,
+             introInDom: !!introWord };
+  },
+  botScreen:function(){
+    if(!bot||!camera)return null;
+    bot.updateMatrixWorld(true);
+    var xs=[-FIG.w/2,FIG.w/2], ys=[FIG.y0,FIG.y0+FIG.h], zs=[-1.0,1.0];
+    var x0=1,y0=1,x1=0,y1=0,v=new THREE.Vector3();
+    xs.forEach(function(x){ys.forEach(function(y){zs.forEach(function(z){
+      v.set(x,y,z); bot.localToWorld(v); v.project(camera);
+      var sx=(v.x+1)/2, sy=(1-v.y)/2;
+      if(sx<x0)x0=sx; if(sx>x1)x1=sx; if(sy<y0)y0=sy; if(sy>y1)y1=sy;
+    });});});
+    return {x0:+x0.toFixed(3),y0:+y0.toFixed(3),x1:+x1.toFixed(3),y1:+y1.toFixed(3),
+            w:+(x1-x0).toFixed(3),h:+(y1-y0).toFixed(3),cx:+((x0+x1)/2).toFixed(3),cy:+((y0+y1)/2).toFixed(3)};
+  },
+  gearState:function(){
+    var out={};
+    partRecs.forEach(function(r){ if(r.gear){out[r.name]={visible:r.node.visible,
+      pos:r.node.position.toArray().map(function(n){return +n.toFixed(2);})};} });
+    return out;
+  },
   pauseIntro:function(){ if(introTl)introTl.pause(); },
   resumeIntro:function(){ if(introTl)introTl.resume(); },
   seekIntro:function(t){ if(introTl)introTl.seek(t); },

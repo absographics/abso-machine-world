@@ -4,13 +4,15 @@
    only carries text, panels and touch layers. */
 
 /* ---------- Hero: robot floats above, words anchor below ---------- */
-#hero{position:relative;justify-content:flex-end;padding:96px 20px 40px}
+#hero{position:relative;justify-content:flex-end;padding:96px 20px 26px}
 #hero h1.mega{font-size:clamp(50px,9vw,84px)}
 #hero .mega-reflect{display:none}
 #hero .hero-sub{max-width:600px}
-#hero .cta-row{margin-top:18px}
-#hero .chip-row{margin-top:14px}
-#hero #scrollHint{margin-top:20px}
+#hero .cta-row{margin-top:12px}
+#hero .chip-row{margin-top:10px}
+#hero #scrollHint{margin-top:12px}
+#hero .hero-line{line-height:1.25}
+#hero .hero-sub{line-height:1.5}
 .hero-text{position:relative;z-index:6;text-align:center;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .hero-text a,.hero-text .btn{pointer-events:auto}
 .hero-kicker{margin-top:0}
@@ -53,11 +55,53 @@
 .marquee{background:rgba(255,255,255,.72)}
 footer{background:rgba(255,255,255,.82)}
 
-/* Intro: boot UI rides the closed panels; the name itself is WebGL now */
+/* ---------- THE WORDMARK — abso's own logo style, in DOM ----------
+   Bold italic futuristic silver letters: a multi-stop chrome gradient
+   (bright crown, dark machined waist, bright base), a light band that
+   keeps travelling across the letters, and a machined drop edge.
+   Clean vector edges only — no 3D block letters anywhere. */
+.wordmark{
+  display:inline-block;
+  font-family:'Anton',sans-serif;font-style:normal;
+  transform:skewX(-9deg) scaleX(1.07);
+  background-image:
+    linear-gradient(105deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 60%),
+    linear-gradient(180deg,#ffffff 0%,#e9eff8 26%,#b9c9e0 42%,#7d94b6 49%,#3f587c 53%,#8ba2c2 58%,#d3dfef 74%,#ffffff 100%);
+  background-size:280% 100%,100% 100%;
+  background-position:130% 0,0 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:wmSweep 5.2s ease-in-out infinite;
+  filter:drop-shadow(0 2px 0 rgba(43,60,92,.45)) drop-shadow(0 12px 22px rgba(31,58,110,.20));
+}
+@keyframes wmSweep{0%{background-position:130% 0,0 0}42%,100%{background-position:-130% 0,0 0}}
+#brand .bname.wordmark{font-size:22px;letter-spacing:.10em}
+#hero h1.mega span.wordmark{letter-spacing:.01em}
+footer .foot-name.wordmark{font-size:38px;letter-spacing:.08em}
+
+/* Intro wordmark: a full-width strip (GSAP flies it into the header,
+   so no CSS transform on the strip itself — the slant lives on the span) */
+#introWord{position:absolute;left:0;right:0;top:31%;z-index:3;text-align:center;
+  opacity:0;pointer-events:none;will-change:transform,opacity}
+#introWord .wordmark{font-size:clamp(92px,27vw,196px);line-height:.95;letter-spacing:.005em;
+  animation-duration:1.7s;animation-timing-function:ease-out}
+
+/* Intro: boot UI rides the closed panels; the name is the DOM wordmark */
 #intro{cursor:pointer}
 #intro.gone{pointer-events:none}
 #tapSkip{margin-top:14px;color:var(--muted);font-size:11px;letter-spacing:.3em;text-transform:uppercase;animation:skipPulse 1.6s ease-in-out infinite}
 @keyframes skipPulse{0%,100%{opacity:.45}50%{opacity:1}}
+
+@media (max-width:640px){
+  /* Compact the hero copy block so the robot owns the top of the
+     screen and never touches the headline (measured: this lifts the
+     block's top edge by ~90px on a 390x844 phone). */
+  #hero h1.mega{font-size:46px}
+  #hero .hero-line{font-size:21px}
+  #hero .hero-sub{font-size:14.5px}
+  #hero .chip{font-size:11.5px;padding:6px 10px}
+  #hero .chip-row{gap:6px;flex-wrap:nowrap}
+  #hero .btn{padding:14px 22px}
+}
 
 @media (prefers-reduced-motion: reduce){
   #dragLayer{display:none}
