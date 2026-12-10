@@ -48,7 +48,7 @@
   </defs>
 </svg>
 
-<!-- WebGL stage: energy field + the real robot + chrome name + wipe -->
+<!-- WebGL stage: energy field + the real robot + wipe (the ABSO name is DOM) -->
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <!-- White-blue flash for the moment the camera enters the core -->
@@ -69,13 +69,16 @@
     <div id="bootPct">0%</div>
     <div id="tapSkip">Tap to skip</div>
   </div>
+  <!-- The name in abso's own logo style: bold italic chrome wordmark.
+       Revealed after the panels split, then flies into the header. -->
+  <div id="introWord" aria-hidden="true"><span class="wordmark">ABSO</span></div>
 </div>
 
 <!-- Fixed top bar -->
 <header id="topbar">
   <a id="brand" href="#hero" aria-label="ABSO home">
     <img class="blogo-img" src="assets/robot-mark.png" alt="ABSO robot" width="38" height="38">
-    <span class="bname chrome-name">ABSO</span>
+    <span class="bname wordmark">ABSO</span>
   </a>
   <button id="soundBtn" aria-label="Toggle sound">
     <svg class="on" viewBox="0 0 24 24"><use href="#speakerOn"/></svg>
@@ -114,7 +117,7 @@
 
     <div class="hero-text">
       <div class="hero-kicker">Web Designer · Mumbai &amp; Panvel</div>
-      <h1 class="mega"><span>ABSO</span></h1>
+      <h1 class="mega"><span class="wordmark">ABSO</span></h1>
       <div class="mega-reflect" aria-hidden="true">ABSO</div>
       <p class="hero-line">I build websites that work <b>like machines.</b></p>
       <p class="hero-sub">Fast, premium websites for local businesses — built to take orders, answer customers and grow your shop, even while you sleep.</p>
@@ -337,7 +340,7 @@
 
 <footer>
   <img class="foot-mark" src="assets/robot-mark.png" alt="The ABSO robot" width="180" height="180" loading="lazy">
-  <div class="foot-name chrome-name" aria-hidden="true">ABSO</div>
+  <div class="foot-name wordmark" aria-hidden="true">ABSO</div>
   <b>ABSO</b> — Websites that work like machines.<br>
   Web Designer · Mumbai &amp; Panvel · © 2026 ABSO. All rights reserved.
 </footer>
