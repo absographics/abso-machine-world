@@ -13,8 +13,9 @@
 <meta name="twitter:image" content="assets/og.jpg">
 <link rel="icon" href="assets/robot-mark.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="stylesheet" href="assets/v4-base.css">
-<link rel="stylesheet" href="assets/v4.css">
+<link rel="stylesheet" href="assets/v5-base.css">
+<link rel="stylesheet" href="assets/v5.css">
+<link rel="stylesheet" href="assets/v5-premium.css">
 </head>
 <body>
 
@@ -50,6 +51,9 @@
 
 <!-- WebGL stage: energy field + the real robot + wipe (the ABSO name is DOM) -->
 <canvas id="gl" aria-hidden="true"></canvas>
+
+<!-- Casberry-style particle field: silver to electric-blue on pearl -->
+<canvas id="particles" aria-hidden="true"></canvas>
 
 <!-- White-blue flash for the moment the camera enters the core -->
 <div id="coreFlash" aria-hidden="true"></div>
@@ -119,11 +123,11 @@
       <div class="hero-kicker">Web Designer · Mumbai &amp; Panvel</div>
       <h1 class="mega"><span class="wordmark">ABSO</span></h1>
       <div class="mega-reflect" aria-hidden="true">ABSO</div>
-      <p class="hero-line">I build websites that work <b>like machines.</b></p>
+      <p class="hero-line">I build <span class="morph-word"><span class="mw-in">websites</span></span> that work <b>like machines.</b></p>
       <p class="hero-sub">Fast, premium websites for local businesses — built to take orders, answer customers and grow your shop, even while you sleep.</p>
 
       <div class="cta-row">
-        <a class="btn primary" href="#work">See My Work
+        <a class="btn primary magnetic" href="#work">See My Work
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         <a class="btn ghost" href="https://wa.me/918369461675" target="_blank" rel="noopener">Start on WhatsApp</a>
@@ -167,30 +171,38 @@
   <!-- ============ CHAMBER 01 · BRAIN ============ -->
   <section id="services" class="chamber inside">
     <div class="wrap">
-      <span class="chamber-tag reveal">Chamber 01 · The Brain</span>
+      <span class="chamber-tag reveal" data-scramble="Chamber 01 · The Brain" title="Tap to replay">Chamber 01 · The Brain</span>
       <h2 class="title reveal">What <span class="chrome">I Do</span></h2>
       <p class="lead reveal">The control room of the machine. Four systems, one goal — a website that works for your business like a full-time employee.</p>
 
+
+      <div class="gpu-panel gpu-holo reveal" data-effect="holo" role="img" aria-label="Holographic Chrome — animated WebGPU shader panel">
+        <div class="gpu-finish" aria-hidden="true"></div>
+        <canvas class="gpu-canvas" aria-hidden="true"></canvas>
+        <span class="gpu-status"><span class="dot"></span><span class="gpu-status-text">Checking WebGPU…</span></span>
+        <div class="gpu-label">Holographic Chrome<small>Chamber finish · move your finger across it</small></div>
+      </div>
+
       <div class="grid c2 c4">
-        <article class="scard reveal">
+        <article class="scard reveal spot">
           <span class="screw tl"></span><span class="screw tr"></span>
           <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v11h16V10l-1.2-5H5.2L4 10zm1.8 0h12.4l.7-3H5.1l.7 3zM9 21v-6h6v6h-2.2v-3.8H11V21H9z"/></svg></div>
           <h3>Business Websites</h3>
           <p>Premium, fast websites for shops, boutiques, salons and brands — designed to turn visitors into customers, not just look pretty.</p>
         </article>
-        <article class="scard reveal">
+        <article class="scard reveal spot">
           <span class="screw tl"></span><span class="screw tr"></span>
           <div class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 2h3l2.6 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L21.5 6H6"/></svg></div>
           <h3>Online Ordering Systems</h3>
           <p>Your own ordering machine — menu, cart, UPI payment and orders straight to your WhatsApp. No middleman apps eating your profit.</p>
         </article>
-        <article class="scard reveal">
+        <article class="scard reveal spot">
           <span class="screw tl"></span><span class="screw tr"></span>
           <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a1 1 0 0 1 1 1v1.1A7 7 0 0 1 19 11v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5a7 7 0 0 1 6-6.9V3a1 1 0 0 1 1-1zM9 12.5A1.75 1.75 0 1 0 9 16a1.75 1.75 0 0 0 0-3.5zm6 0A1.75 1.75 0 1 0 15 16a1.75 1.75 0 0 0 0-3.5zM2 12h2v5H2zM20 12h2v5h-2z"/></svg></div>
           <h3>AI Assistant for Shops</h3>
           <p>A smart assistant on your website and WhatsApp that answers customers, shares prices and takes orders — day and night, in their language.</p>
         </article>
-        <article class="scard reveal">
+        <article class="scard reveal spot">
           <span class="screw tl"></span><span class="screw tr"></span>
           <div class="ic"><svg viewBox="0 0 24 24"><path d="M18 16.1a3 3 0 0 0-2 .8L8.9 12.7a3.2 3.2 0 0 0 0-1.4l7-4.1a3 3 0 1 0-.9-1.6L8 9.7a3 3 0 1 0 0 4.6l7.1 4.2a3 3 0 1 0 2.9-2.4z"/></svg></div>
           <h3>Social Media Setup</h3>
@@ -203,9 +215,17 @@
   <!-- ============ CHAMBER 02 · THE CORE ============ -->
   <section id="work" class="chamber inside">
     <div class="wrap">
-      <span class="chamber-tag reveal">Chamber 02 · The Core</span>
+      <span class="chamber-tag reveal" data-scramble="Chamber 02 · The Core" title="Tap to replay">Chamber 02 · The Core</span>
       <h2 class="title reveal">My <span class="chrome">Work</span></h2>
       <p class="lead reveal">The heart of the machine — where every new website is assembled, polished and tested before it rolls out into the world.</p>
+
+
+      <div class="gpu-panel gpu-core reveal" data-effect="core" role="img" aria-label="Energy Core — animated WebGPU shader panel">
+        <div class="gpu-finish" aria-hidden="true"></div>
+        <canvas class="gpu-canvas" aria-hidden="true"></canvas>
+        <span class="gpu-status"><span class="dot"></span><span class="gpu-status-text">Checking WebGPU…</span></span>
+        <div class="gpu-label">Energy Core<small>Reactor online · the heart of the machine</small></div>
+      </div>
 
       <div class="screen reveal" style="margin-top:30px">
         <div class="bar"><i style="background:#8fa5c9"></i><i style="background:#19b6ff"></i><i style="background:#1668ff"></i><span class="t">ABSO · Control Screen</span></div>
@@ -213,7 +233,7 @@
         <div class="scan"></div>
       </div>
 
-      <div class="bench reveal">
+      <div class="bench reveal spot">
         <div class="bgear"><svg viewBox="0 0 100 100"><use href="#gearShape"/></svg></div>
         <h3>New Builds In Progress</h3>
         <p>My latest projects are on the workbench right now — being designed, built and tested. As each one is finished, it will take its place here, in the core of the machine.</p>
@@ -225,15 +245,15 @@
   <!-- ============ CHAMBER 03 · WORKSHOP ============ -->
   <section id="process" class="chamber inside">
     <div class="wrap">
-      <span class="chamber-tag reveal">Chamber 03 · The Workshop</span>
+      <span class="chamber-tag reveal" data-scramble="Chamber 03 · The Workshop" title="Tap to replay">Chamber 03 · The Workshop</span>
       <h2 class="title reveal">How <span class="chrome">I Work</span></h2>
       <p class="lead reveal">No confusion, no long process. Four steps and your machine is running.</p>
 
       <div class="steps">
-        <div class="step reveal"><div class="num">01</div><h3>We Talk</h3><p>A short chat about your business — what you sell, who your customers are, what you want the website to do.</p></div>
-        <div class="step reveal"><div class="num">02</div><h3>Free Preview</h3><p>I build your homepage first — completely free. You see exactly what you are getting before you pay anything.</p></div>
-        <div class="step reveal"><div class="num">03</div><h3>I Build</h3><p>You approve the preview, I build the full website — fast, premium and made for phones first, because your customers are on phones.</p></div>
-        <div class="step reveal"><div class="num">04</div><h3>Launch &amp; Support</h3><p>Your site goes live, connected to your WhatsApp and social media — and I stay available after launch for support.</p></div>
+        <div class="step reveal spot"><div class="num">01</div><h3>We Talk</h3><p>A short chat about your business — what you sell, who your customers are, what you want the website to do.</p></div>
+        <div class="step reveal spot"><div class="num">02</div><h3>Free Preview</h3><p>I build your homepage first — completely free. You see exactly what you are getting before you pay anything.</p></div>
+        <div class="step reveal spot"><div class="num">03</div><h3>I Build</h3><p>You approve the preview, I build the full website — fast, premium and made for phones first, because your customers are on phones.</p></div>
+        <div class="step reveal spot"><div class="num">04</div><h3>Launch &amp; Support</h3><p>Your site goes live, connected to your WhatsApp and social media — and I stay available after launch for support.</p></div>
       </div>
     </div>
   </section>
@@ -241,15 +261,15 @@
   <!-- ============ CHAMBER 04 · GUARD CHAMBER ============ -->
   <section id="dontdo" class="chamber">
     <div class="wrap">
-      <span class="chamber-tag reveal">Chamber 04 · The Guard Chamber</span>
+      <span class="chamber-tag reveal" data-scramble="Chamber 04 · The Guard Chamber" title="Tap to replay">Chamber 04 · The Guard Chamber</span>
       <h2 class="title reveal">What I <span class="no-word">Don't</span> Do</h2>
       <p class="lead reveal">Every good machine has parts it refuses to run. These are mine — so you know exactly what you will never get from me.</p>
 
       <div class="dlist">
-        <div class="ditem reveal"><span class="x">✕</span><div><h3>No Copied Templates</h3><p>Your website is designed for your business — never a ready-made template that ten other shops are already using.</p></div></div>
-        <div class="ditem reveal"><span class="x">✕</span><div><h3>No Slow, Heavy Pages</h3><p>If a page makes your customer wait, it makes you lose money. Everything I build is light and opens fast.</p></div></div>
-        <div class="ditem reveal"><span class="x">✕</span><div><h3>No Fake Promises</h3><p>I will tell you honestly what a website can and cannot do for your business — before you spend a single rupee.</p></div></div>
-        <div class="ditem reveal"><span class="x">✕</span><div><h3>No Hidden Costs</h3><p>The price we agree is the price you pay. Anything extra is discussed openly, in advance — never as a surprise.</p></div></div>
+        <div class="ditem reveal spot"><span class="x">✕</span><div><h3>No Copied Templates</h3><p>Your website is designed for your business — never a ready-made template that ten other shops are already using.</p></div></div>
+        <div class="ditem reveal spot"><span class="x">✕</span><div><h3>No Slow, Heavy Pages</h3><p>If a page makes your customer wait, it makes you lose money. Everything I build is light and opens fast.</p></div></div>
+        <div class="ditem reveal spot"><span class="x">✕</span><div><h3>No Fake Promises</h3><p>I will tell you honestly what a website can and cannot do for your business — before you spend a single rupee.</p></div></div>
+        <div class="ditem reveal spot"><span class="x">✕</span><div><h3>No Hidden Costs</h3><p>The price we agree is the price you pay. Anything extra is discussed openly, in advance — never as a surprise.</p></div></div>
       </div>
     </div>
   </section>
@@ -257,12 +277,20 @@
   <!-- ============ CHAMBER 05 · POWER CORE ============ -->
   <section id="packages" class="chamber inside">
     <div class="wrap">
-      <span class="chamber-tag reveal">Chamber 05 · The Power Core</span>
+      <span class="chamber-tag reveal" data-scramble="Chamber 05 · The Power Core" title="Tap to replay">Chamber 05 · The Power Core</span>
       <h2 class="title reveal">Packages</h2>
       <p class="lead reveal">Three machines, three power levels. Pick the one your business needs today — upgrade any time.</p>
 
+
+      <div class="gpu-panel gpu-liquid reveal" data-effect="liquid" role="img" aria-label="Liquid Metal — animated WebGPU shader panel">
+        <div class="gpu-finish" aria-hidden="true"></div>
+        <canvas class="gpu-canvas" aria-hidden="true"></canvas>
+        <span class="gpu-status"><span class="dot"></span><span class="gpu-status-text">Checking WebGPU…</span></span>
+        <div class="gpu-label">Liquid Metal<small>Power core finish · pick your power level</small></div>
+      </div>
+
       <div class="pgrid">
-        <div class="pcard reveal">
+        <div class="pcard reveal spot">
           <h3>Starter</h3>
           <div class="price">₹50,000</div>
           <p class="was">For a strong online start</p>
@@ -275,7 +303,8 @@
           <a class="btn ghost" href="https://wa.me/918369461675?text=Hi%2C%20I%20am%20interested%20in%20the%20Starter%20website%20package." target="_blank" rel="noopener">Choose Starter</a>
         </div>
 
-        <div class="pcard hot reveal">
+        <div class="pcard hot reveal spot">
+          <span class="beam" aria-hidden="true"></span>
           <span class="badge">Most Popular</span>
           <h3>Business</h3>
           <div class="price">₹1,00,000</div>
@@ -287,10 +316,10 @@
             <li>Social media setup</li>
             <li>Priority support</li>
           </ul>
-          <a class="btn primary" href="https://wa.me/918369461675?text=Hi%2C%20I%20am%20interested%20in%20the%20Business%20website%20package." target="_blank" rel="noopener">Choose Business</a>
+          <a class="btn primary magnetic" href="https://wa.me/918369461675?text=Hi%2C%20I%20am%20interested%20in%20the%20Business%20website%20package." target="_blank" rel="noopener">Choose Business</a>
         </div>
 
-        <div class="pcard reveal">
+        <div class="pcard reveal spot">
           <h3>Premium</h3>
           <div class="price">₹2,00,000</div>
           <p class="was">The complete machine</p>
@@ -305,7 +334,7 @@
         </div>
       </div>
 
-      <div class="maint reveal">
+      <div class="maint reveal spot">
         <b>Maintenance — ₹4,999/month</b>
         <span>Updates, small changes and peace of mind. Your machine stays serviced, always.</span>
       </div>
@@ -317,7 +346,7 @@
   <section id="contact" class="chamber inside">
     <div id="coreGlow"></div>
     <div class="wrap">
-      <span class="chamber-tag reveal">The Deep Core</span>
+      <span class="chamber-tag reveal" data-scramble="The Deep Core" title="Tap to replay">The Deep Core</span>
       <h2 class="title reveal">Start Your <span class="chrome">Machine</span></h2>
       <p class="lead reveal" style="margin:0 auto">You reached the heart of the machine. One tap from here, and we start building yours.</p>
 
@@ -328,7 +357,7 @@
       </div>
 
       <div class="reveal">
-        <a class="wa-btn" href="https://wa.me/918369461675?text=Hi%20ABSO%2C%20I%20want%20a%20website%20for%20my%20business." target="_blank" rel="noopener">
+        <a class="wa-btn magnetic" href="https://wa.me/918369461675?text=Hi%20ABSO%2C%20I%20want%20a%20website%20for%20my%20business." target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           Chat on WhatsApp
         </a>
@@ -351,6 +380,8 @@
 <script src="assets/gsap.min.js"></script>
 <script src="assets/ScrollTrigger.min.js"></script>
 <script src="assets/lenis.min.js"></script>
-<script src="assets/v4.js"></script>
+<script src="assets/v5.js"></script>
+<script src="assets/v5-premium.js"></script>
+<script type="module" src="assets/vgpu/vgpu.js"></script>
 </body>
 </html>
